@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fiscal Bénin - Maquette</title>
+  <title>Fiscal Bénin — Votre compagnon au quotidien</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f5f7fb;
+      --bg: #faf8f4;
       --surface: #ffffff;
-      --surface-alt: #f0f4f8;
+      --surface-alt: #f7f4ee;
       --primary: #0f766e;
       --primary-dark: #115e59;
       --primary-light: #ccfbf1;
@@ -27,12 +27,12 @@
       --border: #e5e7eb;
       --sidebar: #134e4a;
       --sidebar-hover: #115e59;
-      --radius: 10px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+      --radius: 14px;
+      --shadow: 0 2px 6px rgba(30,41,59,0.04), 0 8px 24px rgba(30,41,59,0.04);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Nunito', 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       font-size: 14px;
@@ -427,11 +427,11 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="brand">
-        <h1>Fiscal Bénin</h1>
-        <p>Gestion fiscale &bull; Auto-entreprise</p>
+        <h1>Fiscal Bénin <span style="font-size:22px;">&#128076;</span></h1>
+        <p style="text-transform:none; letter-spacing:0; font-size:12px; font-weight:500;">Votre compagnon pour dormir sur vos deux oreilles</p>
       </div>
       <nav class="nav">
-        <div class="nav-label">Principal</div>
+        <div class="nav-label">Votre espace</div>
         <button class="nav-item active" data-view="dashboard" onclick="showView('dashboard', this)">
           <span class="icon">&#9632;</span> Tableau de bord
         </button>
@@ -446,7 +446,7 @@
           <span class="icon">&#9670;</span> Échéances fiscales
           <span class="nav-badge">2</span>
         </button>
-        <div class="nav-label" style="margin-top:10px;">Gestion</div>
+        <div class="nav-label" style="margin-top:10px;">En douceur</div>
         <button class="nav-item" data-view="clients" onclick="showView('clients', this)">
           <span class="icon">&#9673;</span> Clients
         </button>
@@ -455,9 +455,9 @@
         </button>
       </nav>
       <div class="sidebar-footer">
-        <strong>Mon Entreprise</strong>
+        <strong>Bonjour, vous &#128522;</strong>
         BTP &bull; Restauration &bull; Fourniture de bureau<br>
-        <span style="opacity:0.8;">Cotonou, Bénin &bull; XOF</span>
+        <span style="opacity:0.85;">Cotonou, Bénin &bull; On veille sur vos échéances</span>
       </div>
     </aside>
 
@@ -465,13 +465,13 @@
     <div class="main">
       <header class="topbar">
         <div>
-          <h2 id="page-title">Tableau de bord</h2>
-          <p id="page-subtitle">Vue d'ensemble de votre activité et de vos obligations fiscales</p>
+          <h2 id="page-title">Bonjour &#128522;</h2>
+          <p id="page-subtitle">On fait le point ensemble sur votre activité, sans stress</p>
         </div>
         <div class="topbar-right">
-          <span id="soundStatusPill" class="sound-pill off">Son: inactif</span>
-          <button class="btn btn-outline btn-sm" id="btnEnableSound">Activer le son</button>
-          <button class="btn btn-outline btn-sm" id="btnTestSound">Tester</button>
+          <span id="soundStatusPill" class="sound-pill off">Son en veille</span>
+          <button class="btn btn-outline btn-sm" id="btnEnableSound">Réveiller le son &#128276;</button>
+          <button class="btn btn-outline btn-sm" id="btnTestSound">Écouter</button>
           <span class="date-badge" id="currentDateBadge">22 déc. 2026</span>
           <div class="avatar">ME</div>
         </div>
@@ -480,13 +480,13 @@
       <div class="content">
 
         <div id="alertBanner" class="alert-banner">
-          <h3 id="alertTitle">Alerte déclaration fiscale</h3>
+          <h3 id="alertTitle">Petit rappel avant la date limite &#128276;</h3>
           <p id="alertMessage"></p>
           <div id="alertDetail" style="font-size:12px; margin-bottom:6px;"></div>
           <div class="alert-actions">
-            <button class="btn btn-primary btn-sm" id="btnAckAlert">J'ai pris connaissance</button>
-            <button class="btn btn-outline btn-sm btn-danger-soft" id="btnStopSound">Arrêter le son</button>
-            <button class="btn btn-outline btn-sm" onclick="showView('echeances', document.querySelector('[data-view=echeances]'))">Voir les échéances</button>
+            <button class="btn btn-primary btn-sm" id="btnAckAlert">C'est noté, merci &#128522;</button>
+            <button class="btn btn-outline btn-sm btn-danger-soft" id="btnStopSound">Couper le son</button>
+            <button class="btn btn-outline btn-sm" onclick="showView('echeances', document.querySelector('[data-view=echeances]'))">Voir le calendrier</button>
           </div>
         </div>
 
@@ -496,7 +496,7 @@
             <div class="stat-card">
               <div class="stat-top">
                 <div>
-                  <div class="stat-label">Factures émises (ce mois)</div>
+                  <div class="stat-label">Ce que vous avez facturé ce mois</div>
                   <div class="stat-value">1 250 000 <span style="font-size:14px;font-weight:500;color:#6b7280">FCFA</span></div>
                 </div>
                 <div class="stat-icon ic-teal">&#128196;</div>
@@ -506,32 +506,32 @@
             <div class="stat-card">
               <div class="stat-top">
                 <div>
-                  <div class="stat-label">Montant encaissé</div>
+                  <div class="stat-label">Déjà dans votre poche</div>
                   <div class="stat-value" style="color:#16a34a;">780 000 <span style="font-size:14px;font-weight:500;color:#6b7280">FCFA</span></div>
                 </div>
                 <div class="stat-icon ic-green">&#10003;</div>
               </div>
-              <div class="stat-meta up">4 factures payées</div>
+              <div class="stat-meta up">4 factures déjà réglées, bravo !</div>
             </div>
             <div class="stat-card">
               <div class="stat-top">
                 <div>
-                  <div class="stat-label">En attente de paiement</div>
+                  <div class="stat-label">En attente de vos clients</div>
                   <div class="stat-value" style="color:#d97706;">470 000 <span style="font-size:14px;font-weight:500;color:#6b7280">FCFA</span></div>
                 </div>
                 <div class="stat-icon ic-amber">&#9203;</div>
               </div>
-              <div class="stat-meta warn">3 factures non/partiellement payées</div>
+              <div class="stat-meta warn">3 factures en cours de règlement</div>
             </div>
             <div class="stat-card">
               <div class="stat-top">
                 <div>
-                  <div class="stat-label">Factures en retard</div>
+                  <div class="stat-label">À relancer avec le sourire</div>
                   <div class="stat-value" style="color:#dc2626;">1</div>
                 </div>
                 <div class="stat-icon ic-red">!</div>
               </div>
-              <div class="stat-meta" style="color:#dc2626;">85 000 FCFA à relancer</div>
+              <div class="stat-meta" style="color:#dc2626;">85 000 FCFA &bull; un petit message suffit souvent</div>
             </div>
           </div>
 
@@ -539,8 +539,8 @@
             <div class="panel">
               <div class="panel-header">
                 <div>
-                  <h3>Factures récentes</h3>
-                  <p>Dernières factures émises</p>
+                  <h3>Vos dernières factures</h3>
+                  <p>Un coup d'œil rapide sur ce qui est parti</p>
                 </div>
                 <button class="btn btn-outline btn-sm" onclick="showView('factures', document.querySelector('[data-view=factures]'))">Voir tout</button>
               </div>
@@ -599,8 +599,8 @@
             <div class="panel">
               <div class="panel-header">
                 <div>
-                  <h3>Prochaines échéances</h3>
-                  <p>Ne ratez aucune déclaration</p>
+                  <h3>Ce qui arrive bientôt</h3>
+                  <p>On vous prévient à temps, promis</p>
                 </div>
                 <button class="btn btn-outline btn-sm" onclick="showView('echeances', document.querySelector('[data-view=echeances]'))">Calendrier</button>
               </div>
@@ -656,8 +656,8 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <h3>Résumé par activité (mois en cours)</h3>
-                <p>Répartition de vos factures par domaine</p>
+                <h3>Vos 3 activités en un coup d'œil</h3>
+                <p>BTP, restauration et fourniture, bien rangées</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -728,7 +728,7 @@
             <div class="panel-header">
               <div>
                 <h3>Liste des factures émises</h3>
-                <p>Gérez vos factures et suivez les paiements</p>
+                <p>Tout est là, clair et sans prise de tête</p>
               </div>
               <button class="btn btn-outline btn-sm">Exporter (CSV)</button>
             </div>
@@ -837,14 +837,14 @@
         <div id="view-nouvelle" class="view">
           <div class="notice">
             <span>&#8505;</span>
-            <div><strong>Maquette V1 :</strong> exemple de formulaire de facture (Bénin, XOF). Les montants, taxes (TVA/AIB) et la numérotation seront paramétrables. La conformité e-MECeF/DGI sera à intégrer/valider selon vos obligations.</div>
+            <div><strong>On vous simplifie la vie :</strong> ce formulaire est un aperçu (Bénin, FCFA). Bientôt, montants, TVA/AIB et numérotation s'adapteront tout seuls à votre activité.</div>
           </div>
 
           <div class="panel">
             <div class="panel-header">
               <div>
                 <h3>Créer une facture</h3>
-                <p>Saisissez les informations de la facture émise</p>
+                <p>Quelques champs, et c'est prêt à partir</p>
               </div>
               <span class="badge b-draft">Brouillon</span>
             </div>
@@ -973,14 +973,14 @@
         <div id="view-echeances" class="view">
           <div class="notice" style="margin-bottom:18px;">
             <span>&#128276;</span>
-            <div><strong>Rappel sonore intégré :</strong> l'alerte vous rappelle de déclarer vos factures (payées ou non) avant la date limite. Activez le son en haut de page, puis gardez la page ouverte les jours de déclaration.</div>
+            <div><strong>Tranquille, on veille pour vous &#128276;</strong> Une alerte douce mais ferme vous prévient de déclarer toutes vos factures, même celles pas encore payées. Pensez juste à réveiller le son en haut de page et à laisser l'onglet ouvert.</div>
           </div>
 
           <div class="panel" style="margin-bottom:20px;">
             <div class="panel-header">
               <div>
-                <h3>Paramètres de rappel (Bénin)</h3>
-                <p>Configurez l'alerte sonore pour éviter les oublis de déclaration</p>
+                <h3>Notre petit système de rappel</h3>
+                <p>Réglez-le une fois, et on pense à vous les jours importants</p>
               </div>
               <span class="badge b-todo" id="deadlineStatusBadge">À configurer</span>
             </div>
@@ -1134,7 +1134,7 @@
             <div class="panel-header">
               <div>
                 <h3>Clients</h3>
-                <p>Répertoire de vos clients (BTP, restauration, fourniture)</p>
+                <p>Les personnes avec qui vous travaillez, au même endroit</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -1240,19 +1240,19 @@
       </div>
 
       <div class="mockup-note">
-        <strong>Maquette visuelle (V1)</strong> — Prototype d'interface pour la gestion fiscale (Bénin). Données affichées en exemple. La conformité à la facturation normalisée (e-MECeF/DGI) et les obligations fiscales exactes doivent être validées avec un comptable.
+        <strong>Fait avec soin pour votre activité au Bénin &#128522;</strong> Les chiffres affichés sont des exemples pour vous montrer l'ambiance. Avant de déclarer pour de vrai, on valide ensemble les règles (e-MECeF/DGI, dates limites) avec votre comptable.
       </div>
     </div>
   </div>
 
   <script>
     const titles = {
-      dashboard: { t: 'Tableau de bord', s: "Vue d'ensemble de votre activité et de vos obligations fiscales" },
-      factures:  { t: 'Factures émises', s: 'Créez, suivez et gérez le statut de paiement de vos factures' },
-      nouvelle:  { t: 'Nouvelle facture', s: 'Émettre une facture pour un client (BTP, restauration ou fourniture)' },
-      echeances: { t: 'Échéances fiscales', s: 'Suivez vos déclarations et recevez des rappels' },
-      clients:   { t: 'Clients', s: 'Gérez votre répertoire clients' },
-      parametres:{ t: 'Paramètres', s: "Configurez votre entreprise, la facturation et les taxes" }
+      dashboard: { t: 'Bonjour \uD83D\uDE42', s: "On fait le point ensemble, tranquillement" },
+      factures:  { t: 'Vos factures', s: 'Tout est suivi pour vous, payé ou pas encore' },
+      nouvelle:  { t: 'Nouvelle facture', s: 'Quelques infos, et c’est prêt à partir' },
+      echeances: { t: 'Vos échéances', s: 'Un calendrier tranquille, on pense à vous' },
+      clients:   { t: 'Vos clients', s: 'Toutes les personnes avec qui vous travaillez' },
+      parametres:{ t: 'Paramètres', s: 'Réglé une fois pour toutes, à votre rythme' }
     };
 
     function showView(name, btn) {
@@ -1443,11 +1443,11 @@
 
       const period = getPeriodLabel(dl);
       document.getElementById('alertTitle').textContent =
-        diff === 0 ? "ALERTE : Déclarez aujourd'hui (TVA / factures)" :
-        (diff === 1 ? 'ALERTE : Déclarez demain (TVA / factures)' : 'ALERTE : Déclaration dans ' + diff + ' jours');
+        diff === 0 ? "Petit rappel : on déclare aujourd'hui \uD83D\uDD14" :
+        (diff === 1 ? 'Petit rappel : on déclare demain \uD83D\uDD14' : 'Petit rappel : déclaration dans ' + diff + ' jours');
       document.getElementById('alertMessage').textContent =
         "Date limite : " + dl.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) +
-        ". Déclarez toutes les factures émises sur la période de " + period + ", qu'elles soient payées ou non.";
+        ". Pensez à déclarer toutes vos factures de " + period + ", même celles qui ne sont pas encore payées — on est là pour vous le rappeler.";
       document.getElementById('alertDetail').innerHTML =
         "<strong>8 factures d'exemple</strong> dans la maquette. En version fonctionnelle, le rappel lira automatiquement vos factures non encore déclarées.";
       banner.classList.add('show');
@@ -1460,7 +1460,7 @@
 
     function setSoundUI(enabled) {
       const pill = document.getElementById('soundStatusPill');
-      pill.textContent = enabled ? 'Son: actif' : 'Son: inactif';
+      pill.textContent = enabled ? 'Son réveillé \uD83D\uDD14' : 'Son en veille';
       pill.className = 'sound-pill ' + (enabled ? 'on' : 'off');
     }
 
@@ -1508,6 +1508,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
