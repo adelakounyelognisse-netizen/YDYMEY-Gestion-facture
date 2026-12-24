@@ -1,0 +1,11 @@
+node_modules/
+# Données réelles, sauvegardes et accès démo : jamais publiés
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.claude/
+.check.txt
+.demo/
+.seedtest.db*
