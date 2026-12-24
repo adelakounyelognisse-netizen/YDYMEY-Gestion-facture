@@ -90,6 +90,7 @@ function renderShell() {
   $('user-name').textContent = ctx.user.name;
   $('user-email').textContent = ctx.user.email;
   $('avatar').textContent = ctx.user.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  $('demo-ribbon').hidden = !ctx.user.demo_data;
 }
 
 async function refreshBadges() {

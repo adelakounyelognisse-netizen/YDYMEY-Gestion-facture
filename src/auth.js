@@ -38,7 +38,7 @@ export function destroySession(db, token) {
 export function userFromToken(db, token) {
   if (!token) return null;
   const row = db.prepare(
-    `SELECT u.id, u.email, u.name FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.email, u.name, u.demo_data FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > ?`
   ).get(sha256(token), Date.now());
   return row || null;

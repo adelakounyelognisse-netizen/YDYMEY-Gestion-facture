@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tx } from './db.js';
+import { seedDemoData } from './demo.js';
 import {
   COOKIE, hashPassword, verifyPassword, createSession, destroySession, userFromToken,
   parseCookies, tooManyAttempts, recordFailure, clearFailures,
@@ -55,7 +56,7 @@ function id(v) {
   return n;
 }
 
-export function createApp(db, { allowSignup = true, secureCookies = false } = {}) {
+export function createApp(db, { allowSignup = true, secureCookies = false, demoOnSignup = false } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
@@ -129,21 +130,43 @@ export function createApp(db, { allowSignup = true, secureCookies = false } = {}
       return uid;
     });
     const s = createSession(db, userId);
+    let demo = 0;
+    if (demoOnSignup) {
+      // Mode présentation : remplir le nouveau compte via l'API, en son nom.
+      const base = `http://127.0.0.1:${req.socket.localPort}`;
+      const call = async (method, url, body) => {
+        const r = await fetch(base + url, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', Cookie: `${COOKIE}=${s.token}` },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(`${method} ${url}: ${data && data.error}`);
+        return data;
+      };
+      try {
+        await seedDemoData(call);
+        db.prepare('UPDATE users SET demo_data = 1 WHERE id = ?').run(userId);
+        demo = 1;
+      } catch (e) {
+        console.error('Données de démonstration non créées :', e.message);
+      }
+    }
     setCookie(res, s.token, s.maxAge);
-    res.status(201).json({ user: { id: userId, email, name } });
+    res.status(201).json({ user: { id: userId, email, name, demo_data: demo } });
   });
 
   app.post('/api/auth/login', async (req, res) => {
     const email = str(req.body.email, 200).toLowerCase();
     const key = `${req.ip}|${email}`;
     if (tooManyAttempts(key)) throw new HttpError(429, 'Trop de tentatives. Réessayez dans 15 minutes.');
-    const row = db.prepare('SELECT id, email, name, password_hash FROM users WHERE email = ?').get(email);
+    const row = db.prepare('SELECT id, email, name, password_hash, demo_data FROM users WHERE email = ?').get(email);
     const ok = row && await verifyPassword(String(req.body.password || ''), row.password_hash);
     if (!ok) { recordFailure(key); throw new HttpError(401, 'E-mail ou mot de passe incorrect.'); }
     clearFailures(key);
     const s = createSession(db, row.id, { remember: req.body.remember !== false });
     setCookie(res, s.token, s.maxAge);
-    res.json({ user: { id: row.id, email: row.email, name: row.name } });
+    res.json({ user: { id: row.id, email: row.email, name: row.name, demo_data: row.demo_data } });
   });
 
   app.post('/api/auth/logout', (req, res) => {
@@ -163,6 +186,21 @@ export function createApp(db, { allowSignup = true, secureCookies = false } = {}
     const next = String(req.body.next || '');
     if (next.length < 8) throw bad('Le nouveau mot de passe doit faire au moins 8 caractères.');
     db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(await hashPassword(next), req.user.id);
+    res.json({ ok: true });
+  });
+
+  // Passage aux vraies données : efface factures, paiements, clients et
+  // déclarations du compte (paramètres et obligations conservés). Irréversible.
+  app.post('/api/account/clear-data', (req, res) => {
+    if (req.body.confirm !== 'EFFACER') throw bad('Confirmation manquante.');
+    const uid = req.user.id;
+    tx(db, () => {
+      db.prepare('DELETE FROM invoices WHERE user_id = ?').run(uid);
+      db.prepare('DELETE FROM declarations WHERE user_id = ?').run(uid);
+      db.prepare('DELETE FROM clients WHERE user_id = ?').run(uid);
+      db.prepare('DELETE FROM counters WHERE user_id = ?').run(uid);
+      db.prepare('UPDATE users SET demo_data = 0 WHERE id = ?').run(uid);
+    });
     res.json({ ok: true });
   });
 
@@ -222,7 +260,10 @@ export function createApp(db, { allowSignup = true, secureCookies = false } = {}
     const rows = db.prepare(`
       SELECT c.*,
         (SELECT COUNT(*) FROM invoices i WHERE i.client_id = c.id AND i.status = 'issued') AS invoice_count,
-        (SELECT COALESCE(SUM(total), 0) FROM invoices i WHERE i.client_id = c.id AND i.status = 'issued') AS total_billed
+        (SELECT COALESCE(SUM(total), 0) FROM invoices i WHERE i.client_id = c.id AND i.status = 'issued') AS total_billed,
+        (SELECT COALESCE(SUM(amount_due), 0) FROM invoices i WHERE i.client_id = c.id AND i.status = 'issued')
+          - (SELECT COALESCE(SUM(p.amount), 0) FROM payments p JOIN invoices i ON i.id = p.invoice_id WHERE i.client_id = c.id AND i.status = 'issued') AS outstanding,
+        (SELECT MAX(issue_date) FROM invoices i WHERE i.client_id = c.id AND i.status = 'issued') AS last_invoice
       FROM clients c WHERE c.user_id = ? ORDER BY c.name COLLATE NOCASE`).all(req.user.id);
     res.json(rows);
   });

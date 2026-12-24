@@ -1,6 +1,7 @@
 import {
   api, html, raw, ic, money, number, dateFR, periodFR, todayISO, addDays, monthBounds, statusBadge, activityTag,
   toast, modal, confirmDialog, formData, busy, emptyState, linkRows, plural, REGIMES, regimeBadge, mpBadge,
+  pageHero, photoTile, avatarColor, initials,
 } from '../util.js';
 import { clientModal } from './clients.js';
 
@@ -24,11 +25,34 @@ export async function invoiceListView(el, ctx) {
   };
   const isMonth = /^\d{4}-\d{2}$/.test(state.period);
 
+  // Global figures for the banner and the tab counters (independent of filters).
+  const all = await api('GET', '/api/invoices');
+  const year = todayISO().slice(0, 4);
+  const issuedAll = all.filter((i) => i.status === 'issued');
+  const yearIssued = issuedAll.filter((i) => i.issue_date.startsWith(year));
+  const lateAll = issuedAll.filter((i) => i.display_status === 'late');
+  const counts = all.reduce((m, i) => { m[i.display_status] = (m[i.display_status] || 0) + 1; return m; }, {});
+  counts[''] = all.length;
+  const sumOf = (arr, f) => arr.reduce((t, i) => t + f(i), 0);
+
   el.innerHTML = html`
+    ${pageHero({
+      image: '/img/auth-btp.jpg', pos: 'center 35%',
+      eyebrow: 'Factures',
+      title: `${money(sumOf(yearIssued, (i) => i.total))} facturés en ${year}`,
+      sub: `${plural(yearIssued.length, 'facture validée', 'factures validées')} cette année, régimes A, B et D confondus.`,
+      actions: html`<a class="btn" href="#/exports">${ic('download', 15)}Exporter</a><a class="btn btn-primary" href="#/factures/nouvelle">${ic('plus', 15)}Nouvelle facture</a>`,
+      stats: [
+        { label: 'Reste à encaisser', value: money(sumOf(issuedAll, (i) => i.remaining)), sub: plural(issuedAll.filter((i) => i.remaining > 0).length, 'facture ouverte', 'factures ouvertes') },
+        { label: 'En retard de paiement', value: money(sumOf(lateAll, (i) => i.remaining)), sub: plural(lateAll.length, 'facture à relancer', 'factures à relancer'), tone: lateAll.length ? 'danger' : '' },
+        { label: 'TVA facturée (année)', value: money(sumOf(yearIssued, (i) => i.tva_total)) },
+        { label: 'Brouillons', value: String(counts.draft || 0), sub: 'à finaliser', tone: counts.draft ? 'warn' : '' },
+      ],
+    })}
     <div class="card">
       <div class="toolbar" style="border-bottom:1px solid var(--border)">
         <div class="seg" role="tablist" aria-label="Filtrer par statut">
-          ${FILTERS.map(([v, l]) => html`<button role="tab" class="${v === state.status ? 'active' : ''}" aria-selected="${v === state.status}" data-status="${v}">${l}</button>`)}
+          ${FILTERS.map(([v, l]) => html`<button role="tab" class="${v === state.status ? 'active' : ''}" aria-selected="${v === state.status}" data-status="${v}">${l}${counts[v] ? html` <span class="count">${counts[v]}</span>` : ''}</button>`)}
         </div>
       </div>
       <div class="toolbar">
@@ -49,6 +73,10 @@ export async function invoiceListView(el, ctx) {
         <span class="muted tabular" data-summary style="font-size:13px"></span>
       </div>
       <div data-table>${raw('<div class="loading"><div class="spinner"></div></div>')}</div>
+    </div>
+    <div class="tiles">
+      ${photoTile({ image: '/img/auth-fournitures.jpg', pos: 'center 40%', title: 'Préparer la déclaration', text: 'Exportez les factures du mois en CSV, avec HT, TVA, AIB et IFU des clients.', href: '#/exports', cta: 'Exports', icon: 'download' })}
+      ${photoTile({ image: '/img/auth-restauration-ydymef.jpg', pos: 'center 30%', title: 'Suivre les échéances', text: 'TVA, AIB et dossiers MP du régime D : toutes vos dates limites au même endroit.', href: '#/echeances', cta: 'Échéances', icon: 'calendar' })}
     </div>`.value;
 
   el.querySelector('[data-period]').value = state.period;
@@ -79,11 +107,12 @@ export async function invoiceListView(el, ctx) {
         <tbody>${rows.map((i) => html`
           <tr data-href="#/factures/${i.id}" class="${i.status === 'cancelled' ? 'dim' : ''}">
             <td><div class="cell-main" style="display:flex;gap:8px;align-items:center">${regimeBadge(i.regime)}<span class="mono">${i.number || 'Brouillon'}</span></div>${i.declared_at ? html`<div class="cell-sub" style="display:flex;gap:4px;align-items:center">${ic('lock', 12)}Déclarée</div>` : ''}</td>
-            <td><div class="cell-main" style="white-space:normal">${i.client_name || '—'}</div><div class="cell-sub">${i.activity || ''}</div></td>
+            <td><div class="inv-client"><span class="mini-avatar" style="background:${avatarColor(i.client_name || '')}">${initials(i.client_name || '—')}</span><div><div class="cell-main" style="white-space:normal">${i.client_name || '—'}</div><div class="cell-sub">${i.activity || ''}</div></div></div></td>
             <td class="nowrap hide-xs">${dateFR(i.issue_date)}</td>
             <td class="nowrap hide-xs ${i.display_status === 'late' ? '' : 'ink-2'}" style="${i.display_status === 'late' ? 'color:var(--danger)' : ''}">${i.due_date ? dateFR(i.due_date) : '—'}</td>
             <td><div style="display:flex;gap:4px;flex-wrap:wrap">${statusBadge(i.display_status)}${i.mp_state && i.mp_state !== 'awaiting_payment' ? mpBadge(i) : ''}</div></td>
-            <td class="num"><span class="cell-main">${money(i.total)}</span>${i.regime === 'D' ? html`<div class="cell-sub">client : ${money(i.amount_due)}</div>` : ''}</td>
+            <td class="num"><span class="cell-main">${money(i.total)}</span>${i.regime === 'D' ? html`<div class="cell-sub">client : ${money(i.amount_due)}</div>` : ''}
+              ${i.status === 'issued' ? html`<div class="pay-mini ${i.display_status === 'late' ? 'late' : ''}" title="${Math.round((i.paid / (i.amount_due || 1)) * 100)} % encaissé"><span style="width:${Math.min(100, Math.round((i.paid / (i.amount_due || 1)) * 100))}%"></span></div>` : ''}</td>
             <td class="num hide-xs ink-2">${i.status === 'issued' && i.remaining ? money(i.remaining) : '—'}</td>
           </tr>`)}</tbody></table></div>`
       : filtered ? emptyState('search', 'Aucun résultat', 'Aucune facture ne correspond à ces filtres.')

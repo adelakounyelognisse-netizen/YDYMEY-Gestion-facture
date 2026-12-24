@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/css/app.css" />
   <link rel="stylesheet" href="/css/auth.css" />
   <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/sections.css" />
   <script type="module" src="/js/app.js"></script>
 </head>
 <body>
@@ -140,12 +141,23 @@
       </header>
 
       <div class="content">
-        <div id="alert-banner" class="banner warn" role="alert" hidden>
-          <span id="alert-icon"></span>
-          <div class="b-text"><strong id="alert-title"></strong><span class="b-sub" id="alert-message"></span></div>
-          <div class="b-actions">
-            <a class="btn btn-sm" href="#/echeances" id="alert-link">Voir l'échéance</a>
-            <button class="btn btn-sm btn-ghost" id="btn-alert-ack" type="button">Masquer</button>
+        <div id="demo-ribbon" class="demo-ribbon" hidden>
+          <span class="dr-dot" aria-hidden="true"></span>
+          <span><b>Mode démonstration</b> — données fictives pour la présentation. Ajoutez, modifiez et simulez librement.</span>
+          <a href="#/parametres?donnees">Passer aux vraies données</a>
+        </div>
+        <div id="alert-banner" class="alert-x warn" role="alert" hidden>
+          <div class="ax-glow" aria-hidden="true"></div>
+          <div class="ax-icon"><span class="ax-pulse" aria-hidden="true"></span><span id="alert-icon"></span></div>
+          <div class="ax-body">
+            <span class="ax-tag" id="alert-tag"></span>
+            <strong class="ax-title" id="alert-title"></strong>
+            <span class="ax-msg" id="alert-message"></span>
+          </div>
+          <div class="ax-count" id="alert-count"></div>
+          <div class="ax-actions">
+            <a class="ax-btn primary" href="#/echeances" id="alert-link">Voir l'échéance</a>
+            <button class="ax-btn ghost" id="btn-alert-ack" type="button">Plus tard</button>
           </div>
         </div>
         <main id="view"></main>

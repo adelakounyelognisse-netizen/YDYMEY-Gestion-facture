@@ -201,3 +201,40 @@ export function mpBadge(inv) {
   const late = inv.mp_state === 'to_file' && inv.mp_days_left < 0;
   return html`<span class="badge ${late ? 'danger' : s.cls}">${late ? 'Délai MP dépassé' : s.label}</span>`;
 }
+
+/**
+ * Photo banner at the top of a section page.
+ * stats: [{ label, value, sub?, tone?: 'danger'|'warn'|'ok' }]
+ */
+export function pageHero({ image, pos = 'center', eyebrow, title, sub, stats = [], actions = '' }) {
+  return html`
+    <section class="p-hero" style="--hero-img:url('${image}');--hero-pos:${pos}">
+      <div class="ph-body">
+        <div class="ph-text">
+          ${eyebrow ? html`<p class="ph-eyebrow">${eyebrow}</p>` : ''}
+          <h2 class="ph-title">${title}</h2>
+          ${sub ? html`<p class="ph-sub">${sub}</p>` : ''}
+        </div>
+        ${actions ? html`<div class="ph-actions">${actions}</div>` : ''}
+      </div>
+      ${stats.length ? html`<div class="ph-stats">${stats.map((s) => html`
+        <div class="ph-stat ${s.tone || ''}"><span>${s.label}</span><b>${s.value}</b>${s.sub ? html`<em>${s.sub}</em>` : ''}</div>`)}</div>` : ''}
+    </section>`;
+}
+
+/** Image-backed call-to-action tile. */
+export function photoTile({ image, pos = 'center', title, text, href, cta, icon: iconName = 'arrowRight' }) {
+  return html`
+    <a class="photo-tile" href="${href}" style="--tile-img:url('${image}');--tile-pos:${pos}">
+      <div><h3>${title}</h3><p>${text}</p></div>
+      <span class="pt-cta">${cta}${ic(iconName, 15)}</span>
+    </a>`;
+}
+
+const AVATAR_COLORS = ['#0c6b48', '#1d5fc4', '#c2410c', '#7c3aed', '#be185d', '#0e7490', '#a16207'];
+export function avatarColor(name = '') {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+export const initials = (name = '') => name.split(/\s+/).filter((w) => /\p{L}/u.test(w[0] || '')).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';

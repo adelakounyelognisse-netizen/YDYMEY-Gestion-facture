@@ -191,3 +191,37 @@ test('10. Exports CSV et sauvegarde', async () => {
   const b = (await api('GET', '/api/export/backup.json')).data;
   assert.ok(b.invoices.length >= 8 && b.clients.length === 2 && b.settings.company.ifu === '0202212345678');
 });
+
+test('11. Mode présentation : données de démo à l’inscription, puis effacement', async () => {
+  const app2 = createApp(openDb(':memory:'), { demoOnSignup: true });
+  const srv = await new Promise((r) => { const s = app2.listen(0, '127.0.0.1', () => r(s)); });
+  const b2 = `http://127.0.0.1:${srv.address().port}`;
+  let ck = '';
+  const call = async (method, url, body) => {
+    const res = await fetch(b2 + url, { method, headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch', Cookie: ck }, body: body ? JSON.stringify(body) : undefined });
+    const set = res.headers.get('set-cookie'); if (set) ck = set.split(';')[0];
+    return { status: res.status, data: await res.json().catch(() => null) };
+  };
+  try {
+    let r = await call('POST', '/api/auth/register', { email: 'client@exemple.bj', name: 'Client', company: 'Présentation SARL', password: 'motdepasse9' });
+    assert.equal(r.status, 201);
+    assert.equal(r.data.user.demo_data, 1);
+    const inv = (await call('GET', '/api/invoices')).data;
+    assert.ok(inv.length >= 20, 'factures de démo créées');
+    for (const reg of ['A', 'B', 'D']) assert.ok(inv.some((i) => i.regime === reg), `régime ${reg} présent`);
+    for (const st of ['paid', 'partial', 'late', 'unpaid', 'cancelled', 'draft']) assert.ok(inv.some((i) => i.display_status === st), `statut ${st} présent`);
+    assert.ok(inv.some((i) => i.mp_state === 'deposited') && inv.some((i) => i.mp_state === 'to_file'));
+    assert.equal((await call('GET', '/api/settings')).data.company.name, 'Présentation SARL', 'nom saisi conservé');
+    r = await call('POST', '/api/clients', { name: 'Client ajouté pendant la démo' });
+    assert.equal(r.status, 201, 'on peut simuler librement');
+    r = await call('POST', '/api/account/clear-data', {});
+    assert.equal(r.status, 400, 'confirmation exigée');
+    r = await call('POST', '/api/account/clear-data', { confirm: 'EFFACER' });
+    assert.equal(r.status, 200);
+    assert.equal((await call('GET', '/api/invoices')).data.length, 0);
+    assert.equal((await call('GET', '/api/clients')).data.length, 0);
+    assert.equal((await call('GET', '/api/auth/me')).data.user.demo_data, 0);
+    r = await call('POST', '/api/invoices', { client_id: (await call('POST', '/api/clients', { name: 'Vrai client' })).data.id, issue_date: today, lines: [line('Vraie prestation', 1, 1000)], issue: true });
+    assert.equal(r.data.number, `FAC-${year}-0001`, 'la numérotation repart à 1');
+  } finally { srv.close(); }
+});

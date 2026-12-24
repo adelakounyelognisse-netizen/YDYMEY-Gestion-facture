@@ -48,6 +48,7 @@ Les données sont enregistrées dans `data/fiscal-benin.db`. **Sauvegardez ce fi
 | `DB_FILE` | `data/fiscal-benin.db` | Chemin de la base |
 | `ALLOW_SIGNUP` | `true` | Mettre `false` pour fermer les inscriptions après avoir créé vos comptes |
 | `SECURE_COOKIES` | `false` | Mettre `true` en production derrière HTTPS |
+| `DEMO_ON_SIGNUP` | `true` | Phase de présentation : chaque nouveau compte reçoit des données de démonstration. Mettre `false` pour les vrais comptes. Dans l’application, *Paramètres → Données* efface ces données pour passer aux vraies factures. |
 
 ## Mise en ligne (production)
 

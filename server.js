@@ -10,6 +10,9 @@ const db = openDb(DB_FILE);
 const app = createApp(db, {
   allowSignup: process.env.ALLOW_SIGNUP !== 'false',
   secureCookies: process.env.SECURE_COOKIES === 'true',
+  // Phase de présentation : chaque nouveau compte reçoit des données de démo.
+  // Mettre DEMO_ON_SIGNUP=false pour passer aux vraies données.
+  demoOnSignup: process.env.DEMO_ON_SIGNUP !== 'false',
 });
 
 app.listen(PORT, HOST, () => {

@@ -102,57 +102,62 @@ function pickAlert(now = new Date()) {
   return candidates[0] || null;
 }
 
-function showBanner(d) {
+function paintAlert({ tone, iconName, tag, count, countLabel, title, msg, href, linkText, key, notifTag }) {
   const banner = $('alert-banner');
-  const late = d.days_left < 0;
-  if (d.kind === 'mp') return showMpBanner(d, banner, late);
-  $('alert-link').href = '#/echeances';
-  $('alert-link').textContent = 'Voir l’échéance';
-  banner.className = `banner ${late ? 'danger' : 'warn'}`;
-  $('alert-icon').innerHTML = icon(late ? 'alert' : 'clock', 18);
-  const title = late
-    ? `${d.name} — en retard de ${-d.days_left} jour${d.days_left < -1 ? 's' : ''}`
-    : d.days_left === 0 ? `${d.name} — à déposer aujourd’hui`
-      : d.days_left === 1 ? `${d.name} — à déposer demain`
-        : `${d.name} — à déposer dans ${d.days_left} jours`;
-  let msg = `Période ${periodFR(d.period)}, date limite le ${dateLong(d.date)}.`;
-  if (d.uses_invoices) {
-    msg += d.invoice_count
-      ? ` ${d.invoice_count} facture${d.invoice_count > 1 ? 's' : ''} à déclarer, payées ou non.`
-      : ' Aucune facture sur la période : vérifiez si une déclaration néant est requise.';
-  }
+  banner.className = `alert-x ${tone}`;
+  $('alert-icon').innerHTML = icon(iconName, 22);
+  $('alert-tag').textContent = tag;
+  $('alert-count').innerHTML = `<b>${count}</b><span>${countLabel}</span>`;
   $('alert-title').textContent = title;
   $('alert-message').textContent = msg;
+  $('alert-link').href = href;
+  $('alert-link').innerHTML = `${linkText}${icon('arrowRight', 15)}`;
   banner.hidden = false;
-  if (currentKey !== d.key) {
-    currentKey = d.key;
+  if (currentKey !== key) {
+    currentKey = key;
+    banner.classList.remove('ax-enter'); void banner.offsetWidth; banner.classList.add('ax-enter');
     if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(`YDYMEF — ${title}`, { body: msg, tag: 'fiscal-benin' }); } catch { /* ignore */ }
+      try { new Notification(`YDYMEF — ${title}`, { body: msg, tag: notifTag }); } catch { /* ignore */ }
     }
     startLoop();
   }
 }
 
-function showMpBanner(d, banner, late) {
-  const i = d.inv;
-  banner.className = `banner ${late ? 'danger' : 'warn'}`;
-  $('alert-icon').innerHTML = icon(late ? 'alert' : 'receipt', 18);
-  const title = late
-    ? `Dossier MP de ${i.number} — délai dépassé de ${-d.days_left} jour${d.days_left < -1 ? 's' : ''}`
-    : `Dossier MP de ${i.number} à déposer ${d.days_left === 0 ? 'aujourd’hui' : `sous ${d.days_left} jour${d.days_left > 1 ? 's' : ''}`}`;
-  const msg = `Régime D · ${number(i.tva_total)} FCFA de TVA à récupérer auprès de la MFRE (date limite le ${dateLong(i.mp_deadline)}). Sans ce dossier, la TVA reste due.`;
-  $('alert-title').textContent = title;
-  $('alert-message').textContent = msg;
-  $('alert-link').href = `#/factures/${i.id}`;
-  $('alert-link').textContent = 'Voir la facture';
-  banner.hidden = false;
-  if (currentKey !== d.key) {
-    currentKey = d.key;
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try { new Notification(`YDYMEF — ${title}`, { body: msg, tag: 'ydymef-mp' }); } catch { /* ignore */ }
-    }
-    startLoop();
+const countFor = (days) => (days < 0
+  ? { count: `+${-days}`, countLabel: -days > 1 ? 'jours de retard' : 'jour de retard' }
+  : days === 0 ? { count: 'J', countLabel: 'aujourd’hui' }
+    : { count: `J-${days}`, countLabel: days > 1 ? `${days} jours restants` : 'demain' });
+
+function showBanner(d) {
+  const late = d.days_left < 0;
+  if (d.kind === 'mp') return showMpBanner(d, late);
+  let msg = `Période ${periodFR(d.period)} · date limite le ${dateLong(d.date)}.`;
+  if (d.uses_invoices) {
+    msg += d.invoice_count
+      ? ` ${d.invoice_count} facture${d.invoice_count > 1 ? 's' : ''} à déclarer, payées ou non.`
+      : ' Aucune facture sur la période : vérifiez si une déclaration néant est requise.';
   }
+  paintAlert({
+    tone: late ? 'danger' : d.days_left <= 1 ? 'urgent' : 'warn',
+    iconName: late ? 'alert' : 'bell',
+    tag: late ? 'Déclaration en retard' : 'Rappel fiscal',
+    ...countFor(d.days_left),
+    title: late ? `${d.name} : régularisez au plus vite` : d.days_left === 0 ? `${d.name} à déposer aujourd’hui` : `${d.name} à déposer`,
+    msg, href: '#/echeances', linkText: 'Voir l’échéance', key: d.key, notifTag: 'ydymef-fiscal',
+  });
+}
+
+function showMpBanner(d, late) {
+  const i = d.inv;
+  paintAlert({
+    tone: late ? 'danger' : d.days_left <= 7 ? 'urgent' : 'warn',
+    iconName: late ? 'alert' : 'receipt',
+    tag: late ? 'Dossier MP en retard' : 'Régime D · dossier MP',
+    ...countFor(d.days_left),
+    title: `${number(i.tva_total)} FCFA de TVA à récupérer · ${i.number}`,
+    msg: `Déposez le dossier de crédit MP à la MFRE avant le ${dateLong(i.mp_deadline)}. Sans ce dossier, la TVA reste due aux impôts.`,
+    href: `#/factures/${i.id}`, linkText: 'Ouvrir la facture', key: d.key, notifTag: 'ydymef-mp',
+  });
 }
 
 function hideBanner() {

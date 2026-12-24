@@ -1,4 +1,5 @@
-import { api, html, number, dateFR } from './util.js';
+import { api, html, raw, number, dateFR } from './util.js';
+import { LOGO_FULL } from './icons.js';
 
 // ---- French number to words (for "Arrêtée la présente facture à la somme de …") ----
 const UNITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize'];
@@ -64,7 +65,7 @@ async function main() {
   sheet.innerHTML = html`
     <header class="head">
       <div class="issuer">
-        ${c.logo ? html`<img src="${c.logo}" alt="Logo" />` : ''}
+        ${c.logo ? html`<img src="${c.logo}" alt="Logo" />` : html`<span class="brand-logo">${raw(LOGO_FULL)}</span>`}
         <div>
           <h1>${c.name || 'Votre entreprise'}</h1>
           ${c.legal_form ? html`<p>${c.legal_form}</p>` : ''}
@@ -76,10 +77,11 @@ async function main() {
       </div>
       <div class="doc-title">
         <h2>Facture</h2>
-        <div class="num">${inv.number || 'BROUILLON'}</div>
-        ${inv.status === 'cancelled' ? html`<div class="stamp">ANNULÉE</div>` : inv.display_status === 'paid' ? html`<div class="stamp paid">PAYÉE</div>` : ''}
+        <div class="num">${inv.number || 'Sans numéro'}</div>
+        ${inv.status === 'cancelled' ? html`<div class="stamp">ANNULÉE</div>` : inv.display_status === 'paid' ? html`<div class="stamp paid">PAYÉE</div>` : inv.status === 'draft' ? html`<div class="stamp draft">BROUILLON</div>` : ''}
       </div>
     </header>
+    ${inv.status === 'draft' ? html`<div class="draft-note">Brouillon — document sans valeur comptable. Validez la facture pour lui attribuer un numéro définitif.</div>` : ''}
 
     <section class="meta-strip">
       <div><div class="lbl">Date d’émission</div><div class="val">${dateFR(inv.issue_date, LONG)}</div></div>

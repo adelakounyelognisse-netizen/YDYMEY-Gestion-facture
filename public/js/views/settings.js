@@ -1,4 +1,4 @@
-import { api, html, ic, toast, formData, busy } from '../util.js';
+import { api, html, ic, toast, formData, busy, confirmDialog } from '../util.js';
 import { logout } from '../app.js';
 
 const MAX_LOGO = 400 * 1024;
@@ -13,6 +13,7 @@ export async function settingsView(el, ctx) {
         <a href="#s-company" data-jump>Entreprise</a>
         <a href="#s-invoicing" data-jump>Facturation</a>
         <a href="#s-reminders" data-jump>Rappels</a>
+        <a href="#s-data" data-jump>Données</a>
         <a href="#s-account" data-jump>Compte</a>
       </nav>
       <div>
@@ -73,6 +74,16 @@ export async function settingsView(el, ctx) {
           </div>
           <div class="card-foot"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
         </form>
+
+        <section class="card settings-section danger-zone" id="s-data">
+          <div class="card-head bordered"><div><h2>Données du compte</h2>
+            <p>${ctx.user.demo_data ? 'Ce compte contient des données de démonstration (factures, clients, échéances fictives).' : 'Effacer toutes les factures, paiements, clients et déclarations de ce compte.'}</p></div>
+            ${ctx.user.demo_data ? html`<span class="badge warn">Démonstration</span>` : ''}</div>
+          <div class="card-body">
+            <p class="ink-2" style="font-size:13.5px">Quand la présentation est terminée, effacez ces données pour commencer avec vos vraies factures. Vos paramètres d’entreprise, votre logo et vos obligations fiscales sont conservés. La numérotation repart à ${'FAC-' + new Date().getFullYear() + '-0001'}.</p>
+          </div>
+          <div class="card-foot"><button class="btn btn-danger" type="button" data-clear>${ic('trash', 15)}Effacer les données et passer aux vraies données</button></div>
+        </section>
 
         <form class="card settings-section" id="s-account" data-password novalidate>
           <div class="card-head bordered"><div><h2>Compte</h2><p>${ctx.user.name} · ${ctx.user.email}</p></div>
@@ -144,4 +155,20 @@ export async function settingsView(el, ctx) {
     });
   });
   el.querySelector('[data-logout]').addEventListener('click', logout);
+  el.querySelector('[data-clear]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!(await confirmDialog('Effacer toutes les données ?',
+      'Toutes les factures, paiements, clients et déclarations de ce compte seront supprimés définitivement. Vos paramètres et obligations sont conservés. Cette action est irréversible.',
+      'Oui, tout effacer', true))) return;
+    await busy(btn, async () => {
+      await api('POST', '/api/account/clear-data', { confirm: 'EFFACER' });
+      ctx.user.demo_data = 0;
+      await ctx.reloadSettings();
+      ctx.refreshBadges();
+      ctx.reminder.refresh();
+      toast('Données effacées : vous pouvez saisir vos vraies factures');
+      location.hash = '#/';
+    });
+  });
+  if (location.hash.includes('donnees')) el.querySelector('#s-data').scrollIntoView();
 }

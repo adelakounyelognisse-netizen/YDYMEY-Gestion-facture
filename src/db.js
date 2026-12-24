@@ -115,6 +115,7 @@ const MIGRATIONS = [
   ['invoices', 'mp_deposited_at', 'TEXT'],
   ['invoices', 'mp_obtained_at', 'TEXT'],
   ['invoices', 'mp_reference', "TEXT NOT NULL DEFAULT ''"],
+  ['users', 'demo_data', 'INTEGER NOT NULL DEFAULT 0'], // 1 = compte rempli de données de démonstration
 ];
 
 function migrate(db) {
