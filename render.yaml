@@ -1,0 +1,29 @@
+# Blueprint Render — https://render.com/docs/blueprint-spec
+# Formule GRATUITE (démonstration) : pas de disque permanent. La base SQLite
+# est recréée à chaque redémarrage ; un compte de démonstration est alors
+# recréé automatiquement si DEMO_EMAIL et DEMO_PASSWORD sont renseignés.
+services:
+  - type: web
+    name: ydymef
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: application-ydymef
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SECURE_COOKIES
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DEMO_ON_SIGNUP
+        value: "true"
+      - key: DEMO_EMAIL
+        value: demo@ydymef.bj
+      # Mot de passe du compte de démonstration : saisi dans le tableau de bord Render.
+      - key: DEMO_PASSWORD
+        sync: false

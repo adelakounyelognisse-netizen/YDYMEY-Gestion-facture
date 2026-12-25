@@ -50,6 +50,14 @@ Les données sont enregistrées dans `data/fiscal-benin.db`. **Sauvegardez ce fi
 | `SECURE_COOKIES` | `false` | Mettre `true` en production derrière HTTPS |
 | `DEMO_ON_SIGNUP` | `true` | Phase de présentation : chaque nouveau compte reçoit des données de démonstration. Mettre `false` pour les vrais comptes. Dans l’application, *Paramètres → Données* efface ces données pour passer aux vraies factures. |
 
+## Hébergement de démonstration sur Render (gratuit)
+
+Le fichier `render.yaml` décrit le service. Sur [Render](https://render.com) : **New → Blueprint**, choisir ce dépôt, puis saisir `DEMO_PASSWORD` quand Render le demande.
+
+- Formule gratuite : le service s’endort après 15 minutes sans visite (environ 1 minute pour se réveiller) et **la base est effacée à chaque redémarrage**. Ne pas y saisir de vraies données.
+- Au démarrage, le compte `DEMO_EMAIL` est recréé avec `DEMO_PASSWORD`, rempli de données de démonstration.
+- Pour conserver les données : passer l’instance en formule payante, ajouter un disque permanent monté sur `/var/data` et définir `DB_FILE=/var/data/fiscal-benin.db`.
+
 ## Mise en ligne (production)
 
 1. Un petit serveur Linux (VPS) avec Node.js 22 ou plus.

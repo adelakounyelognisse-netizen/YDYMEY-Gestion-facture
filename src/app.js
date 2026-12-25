@@ -56,10 +56,10 @@ function id(v) {
   return n;
 }
 
-export function createApp(db, { allowSignup = true, secureCookies = false, demoOnSignup = false } = {}) {
+export function createApp(db, { allowSignup = true, secureCookies = false, demoOnSignup = false, trustProxy = 'loopback' } = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 'loopback');
+  app.set('trust proxy', trustProxy);
 
   app.use((req, res, next) => {
     res.set({
@@ -106,6 +106,7 @@ export function createApp(db, { allowSignup = true, secureCookies = false, demoO
 
   // ---------- auth routes ----------
   app.get('/api/auth/config', (_req, res) => res.json({ allowSignup }));
+  app.get('/healthz', (_req, res) => res.json({ ok: true }));
 
   app.post('/api/auth/register', async (req, res) => {
     if (!allowSignup) throw new HttpError(403, 'Les inscriptions sont fermées.');
