@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facture — YDYMEF</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/print.css" />
+  <script type="module" src="/js/print.js"></script>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <a href="/#/factures" class="tb-btn" id="back">← Retour à l'application</a>
+    <span class="tb-hint">Pour un PDF : « Imprimer », puis choisissez « Enregistrer au format PDF ».</span>
+    <button class="tb-btn primary" id="print" type="button">Imprimer / PDF</button>
+  </div>
+  <main id="sheet" class="sheet"><p class="loading">Chargement de la facture…</p></main>
+</body>
+</html>

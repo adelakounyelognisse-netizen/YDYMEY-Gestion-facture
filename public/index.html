@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YDYMEF</title>
+  <meta name="theme-color" content="#f7f7f5" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/sections.css" />
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div id="boot" class="boot"><div class="spinner"></div></div>
+
+  <!-- ================= AUTH ================= -->
+  <div id="auth" class="auth" hidden>
+    <!-- Section image -->
+    <aside class="auth-hero" aria-label="YDYMEF">
+      <div class="hero-slide active" style="background-image:url('/img/auth-btp.jpg')" data-pos="center 30%"></div>
+      <div class="hero-slide" style="background-image:url('/img/auth-fournitures.jpg?v=5')" data-pos="center 40%"></div>
+      <div class="hero-slide" style="background-image:url('/img/auth-restauration-ydymef.jpg?v=1')" data-pos="center 35%"></div>
+      <div class="hero-shade"></div>
+
+      <div class="hero-top"><span class="hero-logo" data-logo></span></div>
+
+      <div class="hero-content">
+        <p class="hero-kicker">Gestion commerciale et fiscale</p>
+        <h2>Pilotez la facturation de vos activités en toute conformité.</h2>
+        <p class="hero-text">Factures normalisées, suivi des encaissements et rappels des échéances TVA et AIB, réunis dans un seul espace.</p>
+        <nav class="hero-tabs" aria-label="Nos activités">
+          <button type="button" class="active" data-slide="0"><span>BTP et travaux</span><i></i></button>
+          <button type="button" data-slide="1"><span>Fournitures</span><i></i></button>
+          <button type="button" data-slide="2"><span>Restauration</span><i></i></button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Section authentification -->
+    <main class="auth-main">
+      <div class="auth-mobile-top"><span class="m-logo" data-logo></span></div>
+
+      <div class="auth-wrap">
+        <section id="screen-login" aria-labelledby="t-login">
+          <h1 id="t-login">Se connecter</h1>
+          <p class="auth-sub">Accédez à votre espace de gestion YDYMEF.</p>
+
+          <form id="form-login" class="auth-form" novalidate>
+            <div class="fld">
+              <label for="l-email">Adresse e-mail</label>
+              <input id="l-email" name="email" type="email" autocomplete="email" placeholder="nom@entreprise.bj" required />
+            </div>
+            <div class="fld">
+              <label for="l-pass">Mot de passe</label>
+              <div class="pw">
+                <input id="l-pass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+                <button type="button" class="pw-btn" data-pw-toggle aria-controls="l-pass" aria-label="Afficher le mot de passe" data-ic="eye"></button>
+              </div>
+            </div>
+            <div class="fld-row">
+              <label class="chk"><input type="checkbox" name="remember" checked /><span>Rester connecté</span></label>
+              <button type="button" class="lnk" data-forgot>Mot de passe oublié ?</button>
+            </div>
+            <p class="auth-msg" data-forgot-msg hidden>Pour réinitialiser votre mot de passe, contactez l’administrateur de votre espace YDYMEF. Une fois connecté, vous pourrez le changer dans Paramètres.</p>
+            <p class="form-error" data-error role="alert"></p>
+            <button class="btn-submit" type="submit">Se connecter</button>
+          </form>
+
+          <p class="auth-switch" data-signup-only>Vous n’avez pas de compte ? <button type="button" data-go="register">Créer un compte</button></p>
+        </section>
+
+        <section id="screen-register" aria-labelledby="t-register" hidden>
+          <h1 id="t-register">Créer un compte</h1>
+          <p class="auth-sub">Ouvrez l’espace de gestion de votre entreprise.</p>
+
+          <form id="form-register" class="auth-form" novalidate>
+            <div class="fld-2">
+              <div class="fld"><label for="r-name">Nom complet</label><input id="r-name" name="name" autocomplete="name" placeholder="Prénom Nom" required maxlength="100" /></div>
+              <div class="fld"><label for="r-company">Entreprise</label><input id="r-company" name="company" autocomplete="organization" placeholder="Raison sociale" maxlength="150" /></div>
+            </div>
+            <div class="fld"><label for="r-email">Adresse e-mail</label><input id="r-email" name="email" type="email" autocomplete="email" placeholder="nom@entreprise.bj" required /></div>
+            <div class="fld">
+              <label for="r-pass">Mot de passe</label>
+              <div class="pw">
+                <input id="r-pass" name="password" type="password" autocomplete="new-password" placeholder="8 caractères minimum" minlength="8" required aria-describedby="pw-hint" />
+                <button type="button" class="pw-btn" data-pw-toggle aria-controls="r-pass" aria-label="Afficher le mot de passe" data-ic="eye"></button>
+              </div>
+              <div class="pw-meter" data-pw-meter aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <span class="fld-hint" id="pw-hint" data-pw-hint>Au moins 8 caractères, idéalement avec chiffres et majuscules.</span>
+            </div>
+            <p class="form-error" data-error role="alert"></p>
+            <button class="btn-submit" type="submit">Créer mon compte</button>
+          </form>
+
+          <p class="auth-switch">Vous avez déjà un compte ? <button type="button" data-go="login">Se connecter</button></p>
+        </section>
+      </div>
+
+      <footer class="auth-footer">© <span data-year></span> YDYMEF · Cotonou, République du Bénin</footer>
+    </main>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand"><span class="sb-logo" data-logo></span><span class="sb-company" id="brand-company"></span></div>
+      <nav class="sb-nav" aria-label="Navigation principale">
+        <a class="nav-item" href="#/" data-route="dashboard" data-ic="dashboard">Tableau de bord</a>
+        <a class="nav-item" href="#/factures" data-route="factures" data-ic="file">Factures <span class="nav-count" id="count-invoices" hidden></span></a>
+        <a class="nav-item" href="#/clients" data-route="clients" data-ic="users">Clients</a>
+        <a class="nav-item" href="#/echeances" data-route="echeances" data-ic="calendar">Échéances <span class="nav-count" id="count-deadlines" hidden></span></a>
+        <div class="sb-section">Outils</div>
+        <a class="nav-item" href="#/exports" data-route="exports" data-ic="download">Exports</a>
+        <a class="nav-item" href="#/parametres" data-route="parametres" data-ic="settings">Paramètres</a>
+      </nav>
+      <div class="sb-footer">
+        <div class="user-chip">
+          <div class="avatar" id="avatar"></div>
+          <div class="meta"><strong id="user-name"></strong><span id="user-email"></span></div>
+          <button class="icon-btn sm" id="btn-logout" type="button" title="Se déconnecter" aria-label="Se déconnecter" data-ic="logout"></button>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar">
+        <div class="topbar-inner">
+          <button class="icon-btn menu-btn" id="btn-menu" type="button" aria-label="Ouvrir le menu" data-ic="menu"></button>
+          <div class="tb-title"><h1 id="page-title"></h1><p id="page-subtitle"></p></div>
+          <div class="tb-actions">
+            <button class="icon-btn" id="btn-sound" type="button"></button>
+            <a class="btn btn-primary" href="#/factures/nouvelle" id="btn-new"><span data-ic="plus"></span><span class="hide-xs">Nouvelle facture</span></a>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div id="demo-ribbon" class="demo-ribbon" hidden>
+          <span class="dr-dot" aria-hidden="true"></span>
+          <span><b>Mode démonstration</b> — données fictives pour la présentation. Ajoutez, modifiez et simulez librement.</span>
+          <a href="#/parametres?donnees">Passer aux vraies données</a>
+        </div>
+        <div id="alert-banner" class="alert-x warn" role="alert" hidden>
+          <div class="ax-glow" aria-hidden="true"></div>
+          <div class="ax-icon"><span class="ax-pulse" aria-hidden="true"></span><span id="alert-icon"></span></div>
+          <div class="ax-body">
+            <span class="ax-tag" id="alert-tag"></span>
+            <strong class="ax-title" id="alert-title"></strong>
+            <span class="ax-msg" id="alert-message"></span>
+          </div>
+          <div class="ax-count" id="alert-count"></div>
+          <div class="ax-actions">
+            <a class="ax-btn primary" href="#/echeances" id="alert-link">Voir l'échéance</a>
+            <button class="ax-btn ghost" id="btn-alert-ack" type="button">Plus tard</button>
+          </div>
+        </div>
+        <main id="view"></main>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
